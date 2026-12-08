@@ -14,8 +14,7 @@ PROJECT_DIR = Path(__file__).resolve().parent
 DEFAULT_TEST_CSV = PROJECT_DIR / "data" / "sample.csv"
 
 SUMMARY_FIELDS = [
-    "model_kind", "checkpoint", "best_epoch", "aggregation", "pair_policy",
-    "n_patients", "n_classes", "demo_only",
+    "model_kind", "checkpoint", "best_epoch", "aggregation", "pair_policy", "n_patients",
     "patient_acc5", "patient_bal_acc5", "patient_macro_f1_5", "patient_macro_auc5_ovr",
     "patient_acc2", "patient_bal_acc2", "patient_auc2", "patient_pr_auc2",
     "patient_sensitivity2", "patient_specificity2", "patient_severe_recall",
@@ -60,10 +59,7 @@ def write_summary(output_dir):
         patient, pair = metrics[f"patient_{method}"], metrics["image_pair"]
         row = {"model_kind": kind, "checkpoint": metrics["checkpoint"], "best_epoch": metrics["epoch"],
                "aggregation": method, "pair_policy": metrics["pair_policy"],
-               "n_patients": patient["n_patients"],
-               "n_classes": metrics.get("n_classes"),
-               "demo_only": metrics.get("demo_only"),
-               "patient_severe_recall": patient["recall_grade_3"]}
+               "n_patients": patient["n_patients"], "patient_severe_recall": patient["recall_grade_3"]}
         for field in SUMMARY_FIELDS:
             if field in row:
                 continue

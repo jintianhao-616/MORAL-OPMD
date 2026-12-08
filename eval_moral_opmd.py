@@ -46,8 +46,7 @@ def main(argv=None):
     from torch.utils.data import DataLoader
     from opmd_common import OPMDDataset, build_model, predict
     from opmd_checkpoint import resolve_checkpoint
-    from opmd_metrics import (add_pair_predictions, patient_aggregate, calculate_metrics,
-                              save_confusions, write_json, demo_flags)
+    from opmd_metrics import add_pair_predictions, patient_aggregate, calculate_metrics, save_confusions, write_json
 
     checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
     kind, state, cfg, original_config = resolve_checkpoint(
@@ -80,9 +79,6 @@ def main(argv=None):
                         num_workers=args.workers, pin_memory=(device.type == "cuda"))
     raw = predict(model, loader, device)
     pairs = add_pair_predictions(raw)
-    flags = demo_flags(pairs)
-    if flags["demo_only"]:
-        print("WARNING: " + flags["demo_warning"])
     outdir.mkdir(parents=True, exist_ok=True)
     pairs.to_csv(outdir / "image_pair_predictions.csv", index=False)
     save_confusions(pairs, outdir, "image_pair")
@@ -90,8 +86,7 @@ def main(argv=None):
                "epoch": checkpoint.get("epoch") if "model" in checkpoint else None,
                "weights_format": "training_checkpoint" if "model" in checkpoint else "pure_state_dict",
                "primary_patient_aggregation": aggregation, "pair_policy": cfg.pair_policy,
-               "binary_threshold": 0.5, **flags,
-               "image_pair": calculate_metrics(pairs, "pairs")}
+               "binary_threshold": 0.5, "image_pair": calculate_metrics(pairs, "pairs")}
     for method in ["mean_prob", "max_prob", "max_risk", "majority_max_risk"]:
         patients = patient_aggregate(raw, method)
         patients.to_csv(outdir / f"patient_{method}_predictions.csv", index=False)
@@ -100,8 +95,7 @@ def main(argv=None):
     write_json(outdir / "metrics.json", metrics)
     effective = {**vars(args), "model_kind": kind, "resolved_model_config": vars(cfg),
                  "weights_format": metrics["weights_format"],
-                 "primary_patient_aggregation": aggregation,
-                 "demo_only": flags["demo_only"]}
+                 "primary_patient_aggregation": aggregation}
     write_json(outdir / "evaluation_config.json", effective)
     print(f"{kind} | {device} | primary aggregation: {aggregation}")
     print(metrics[f"patient_{aggregation}"])

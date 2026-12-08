@@ -189,13 +189,6 @@ established by this workflow. A new cohort must be independently checked for
 training overlap before its results are called external validation. Removing
 checkpoint metadata does not change the data a model was trained on.
 
-**Demo-scale cohorts are flagged automatically.** The supplied sample has only
-4 patients and 2 reference grades. `eval_moral_opmd.py`, `eval_all_models.py`
-and `check_data.py` mark such cohorts with `demo_only: true` and print a
-warning; their metrics are for functional testing and must not be interpreted
-as performance. The research cohort is not included in this repository; see
-[data/README.md](data/README.md).
-
 The sample's reference grades are 0 and 2 only. Metrics needing all five classes,
 including macro five-class ROC-AUC, are undefined and saved as JSON null. Metrics
 include accuracy, balanced accuracy, fixed-five-class Macro-F1, weighted F1,

@@ -18,26 +18,6 @@ def add_pair_predictions(df):
     return out
 
 
-def demo_flags(df):
-    """Summarize cohort scale and flag demo-only metrics.
-
-    Expects ``pid`` and ``y5`` columns (pair-level or patient-level predictions).
-    A cohort with fewer than 10 patients or fewer than 5 reference classes is
-    treated as a functional demo; its metrics must not be read as performance.
-    """
-    n_patients = int(df["pid"].nunique())
-    n_classes = int(df["y5"].nunique())
-    demo_only = n_patients < 10 or n_classes < 5
-    warning = None
-    if demo_only:
-        warning = (
-            f"Demo cohort: {n_patients} patient(s), {n_classes} reference class(es). "
-            "Metrics are for functional testing only and must not be interpreted as performance."
-        )
-    return {"n_patients": n_patients, "n_classes": n_classes,
-            "demo_only": demo_only, "demo_warning": warning}
-
-
 def patient_aggregate(df, method="mean_prob"):
     if method not in ["mean_prob", "max_prob", "max_risk", "majority_max_risk"]:
         raise ValueError(method)
