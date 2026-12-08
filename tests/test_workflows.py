@@ -14,7 +14,8 @@ from opmd_cli import MODEL_SPECS, MODEL_WEIGHT_FILENAMES, build_argparser
 from opmd_checkpoint import resolve_checkpoint
 from opmd_data import (COL5, COL2, load_opmd_csv, assert_no_patient_overlap,
                        choose_one_fixed_pair, clinical_prompt, resolve_image_path)
-from opmd_metrics import add_pair_predictions, patient_aggregate, calculate_metrics, write_json
+from opmd_metrics import (add_pair_predictions, patient_aggregate, calculate_metrics,
+                          write_json, demo_flags)
 from train_all_models import build_commands
 from eval_all_models import (build_parser as build_eval_all_parser,
                              build_commands as build_eval_commands, write_summary, SUMMARY_FIELDS)
@@ -128,6 +129,21 @@ class MetricTests(unittest.TestCase):
             self.assertNotIn("NaN", p.read_text())
             self.assertIsNone(json.loads(p.read_text())["auc2"])
 
+    def test_demo_flags_for_small_and_complete_cohorts(self):
+        small = pd.DataFrame({"pid": ["a", "a", "b", "c"], "y5": [0, 0, 2, 0]})
+        flags = demo_flags(small)
+        self.assertTrue(flags["demo_only"])
+        self.assertEqual(flags["n_patients"], 3)
+        self.assertEqual(flags["n_classes"], 2)
+        self.assertIn("functional testing", flags["demo_warning"])
+
+        full = pd.DataFrame({"pid": [f"p{i}" for i in range(12)],
+                             "y5": [i % 5 for i in range(12)]})
+        flags = demo_flags(full)
+        self.assertFalse(flags["demo_only"])
+        self.assertEqual(flags["n_classes"], 5)
+        self.assertIsNone(flags["demo_warning"])
+
 
 class WorkflowTests(unittest.TestCase):
     def test_all_five_entrypoints_and_eval_help(self):
@@ -188,6 +204,10 @@ class WorkflowTests(unittest.TestCase):
         sample = load_opmd_csv(batch_args.csv)
         self.assertEqual(len(sample), 9)
         self.assertEqual(sample["id"].nunique(), 4)
+        flags = demo_flags(sample.rename(columns={"id": "pid", COL5: "y5"}))
+        self.assertTrue(flags["demo_only"])
+        self.assertEqual(flags["n_patients"], 4)
+        self.assertEqual(flags["n_classes"], 2)
 
     def test_default_data_paths_work_outside_the_repository(self):
         with tempfile.TemporaryDirectory() as tmp:

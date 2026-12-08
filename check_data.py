@@ -39,6 +39,9 @@ def main(argv=None):
         print(f"{Path(path)}: {len(df)} image pairs; {len(patients)} patients; "
               f"grades={patients[COL5].value_counts().sort_index().to_dict()}; "
               f"risk={patients[COL2].value_counts().sort_index().to_dict()}")
+        if len(patients) < 10 or patients[COL5].nunique() < 5:
+            print("  WARNING: demo-scale cohort; metrics are for functional testing only "
+                  "and must not be interpreted as performance.")
 
 
 if __name__ == "__main__":
